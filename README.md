@@ -132,6 +132,8 @@ A telecom provider is losing customers every month. Winning a new customer usual
 ---
 
 ## 📊 Results
+![ROC curves](roc_curves.png)
+![Cumulative gains chart](gains_chart.png)
 
 **Test set: 1,407 customers (374 churners), threshold = 0.5**
 
@@ -146,6 +148,7 @@ A telecom provider is losing customers every month. Winning a new customer usual
 **Business lift:** ranking customers by predicted risk and contacting only the **top 20%** reaches **49.5% of all churners**, and **65.8%** of the customers contacted really are at risk (vs 26.6% if chosen at random).
 
 **Top drivers (logistic regression coefficients):**
+![Churn drivers](churn_drivers.png)
 
 | ⬆ Increases churn risk | ⬇ Decreases churn risk |
 |------------------------|------------------------|
