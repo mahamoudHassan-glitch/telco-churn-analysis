@@ -1,16 +1,42 @@
-# 📉 Telco Customer Churn Analysis
+# 📉 Telco Customer Churn — Prediction & Retention Strategy
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mahamoudHassan-glitch/telco-churn-analysis/blob/main/telco_churn_analysis.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YOUR-USERNAME/telco-churn-analysis/blob/main/telco_churn_analysis.ipynb)
+![Python](https://img.shields.io/badge/Python-3.10+-blue)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-orange)
+![Status](https://img.shields.io/badge/status-complete-brightgreen)
 
-Analysing why customers leave a telecom company and building a model that predicts which customers are likely to churn, so the business can act before they go.
+> **TL;DR** — 1 in 4 customers (26.6%) left the company. Churn is driven mainly by **month-to-month contracts, short tenure, fiber-optic service and electronic-check payments**. A logistic regression model (ROC-AUC **0.84**) catches **80%** of churners, and targeting just the **top 20% riskiest customers reaches ~50% of all churners** — three times better than random outreach.
 
 ---
 
-## 🎯 Business Question
+## 📑 Table of Contents
+1. [Business Problem](#-business-problem)
+2. [Dataset](#-dataset)
+3. [Data Dictionary](#-data-dictionary)
+4. [Data Quality & Preparation](#-data-quality--preparation)
+5. [Key Insights (EDA)](#-key-insights-eda)
+6. [Modelling Approach](#-modelling-approach)
+7. [Results](#-results)
+8. [Business Recommendations](#-business-recommendations)
+9. [Limitations & Ethics](#-limitations--ethics)
+10. [How to Reproduce](#-how-to-reproduce)
+11. [Repository Structure](#-repository-structure)
+12. [Next Steps](#-next-steps)
+13. [Acknowledgements & Author](#-acknowledgements--author)
 
-> **Which customers are most likely to leave, and what can the company do to keep them?**
+---
 
-Keeping an existing customer is usually cheaper than winning a new one. This project finds the main drivers of churn and ranks customers by risk so a retention team knows who to contact first.
+## 🎯 Business Problem
+
+A telecom provider is losing customers every month. Winning a new customer usually costs far more than keeping an existing one, so the company wants to know:
+
+1. **Who** is likely to leave?
+2. **Why** do customers leave?
+3. **What** should the retention team do, and for whom?
+
+**Impact:** churned customers in this dataset accounted for **~$139K in monthly recurring revenue (30.5% of the total)** — a larger share of revenue than of customers, because churners pay more per month on average.
+
+**Success criteria:** a model that ranks customers by churn risk well (ROC-AUC ≥ 0.80) and catches most churners (recall ≥ 0.75), plus clear, actionable drivers.
 
 ---
 
@@ -18,75 +44,166 @@ Keeping an existing customer is usually cheaper than winning a new one. This pro
 
 | Item | Detail |
 |------|--------|
-| Source | [Kaggle – Telco Customer Churn (blastchar)](https://www.kaggle.com/datasets/blastchar/telco-customer-churn) (IBM sample data) |
+| Source | [Kaggle — Telco Customer Churn](https://www.kaggle.com/datasets/blastchar/telco-customer-churn) (IBM sample dataset) |
 | File | `WA_Fn-UseC_-Telco-Customer-Churn.csv` |
-| Size | 7,043 customers × 21 columns |
-| Target | `Churn` – Yes / No (did the customer leave in the last month?) |
-
-**Main column groups**
-
-- **Customer info:** gender, SeniorCitizen, Partner, Dependents
-- **Account info:** tenure (months), Contract, PaperlessBilling, PaymentMethod, MonthlyCharges, TotalCharges
-- **Services:** PhoneService, MultipleLines, InternetService, OnlineSecurity, OnlineBackup, DeviceProtection, TechSupport, StreamingTV, StreamingMovies
+| Rows × Columns | 7,043 customers × 21 columns (1 ID, 19 features, 1 target) |
+| Target | `Churn` — customer left within the last month (Yes / No) |
+| Class balance | 1,869 churned (26.6%) · 5,163 stayed (73.4%) — *imbalanced* |
+| Unit of analysis | One row = one customer, single point-in-time snapshot |
 
 ---
 
-## 🛠️ Tools Used
+## 📖 Data Dictionary
 
-- **Google Colab** – running the notebook
-- **Python:** pandas, numpy, matplotlib, seaborn, scikit-learn
-- **GitHub** – storing the data, notebook and version history
+| Column | Type | Description / Values |
+|--------|------|----------------------|
+| `customerID` | ID | Unique customer identifier (dropped for modelling) |
+| `gender` | Categorical | Male, Female |
+| `SeniorCitizen` | Binary | 1 = aged 65+, 0 = otherwise |
+| `Partner` | Binary | Has a partner (Yes/No) |
+| `Dependents` | Binary | Has dependents (Yes/No) |
+| `tenure` | Numeric | Months with the company (0–72) |
+| `PhoneService` | Binary | Has phone service |
+| `MultipleLines` | Categorical | Yes, No, No phone service |
+| `InternetService` | Categorical | DSL, Fiber optic, No |
+| `OnlineSecurity` | Categorical | Yes, No, No internet service |
+| `OnlineBackup` | Categorical | Yes, No, No internet service |
+| `DeviceProtection` | Categorical | Yes, No, No internet service |
+| `TechSupport` | Categorical | Yes, No, No internet service |
+| `StreamingTV` | Categorical | Yes, No, No internet service |
+| `StreamingMovies` | Categorical | Yes, No, No internet service |
+| `Contract` | Categorical | Month-to-month, One year, Two year |
+| `PaperlessBilling` | Binary | Yes/No |
+| `PaymentMethod` | Categorical | Electronic check, Mailed check, Bank transfer (automatic), Credit card (automatic) |
+| `MonthlyCharges` | Numeric | Current monthly bill (USD) |
+| `TotalCharges` | Numeric* | Total billed to date (USD) — *stored as text in the raw file* |
+| `Churn` | **Target** | Yes / No |
 
 ---
 
-## 🔄 Project Steps
+## 🧹 Data Quality & Preparation
 
-1. **Load data** from this repository into Colab
-2. **Clean data**
-   - Converted `TotalCharges` from text to numbers
-   - Removed 11 rows with blank `TotalCharges` (new customers with 0 tenure)
-   - Dropped `customerID`
-   - Encoded `Churn` as 1 = Yes, 0 = No
-3. **Explore (EDA)** – churn rate by contract, internet type, payment method, tenure and services
-4. **Model** – Logistic Regression and Random Forest (80/20 train-test split, balanced classes)
-5. **Evaluate** – recall, precision, F1 and ROC-AUC (not just accuracy, because only ~26% of customers churn)
-6. **Explain** – feature importance to see what drives churn
-7. **Recommend** – business actions based on the findings
+| Issue | Finding | Action |
+|-------|---------|--------|
+| Wrong data type | `TotalCharges` stored as text | Converted with `pd.to_numeric(errors="coerce")` |
+| Missing values | 11 blank `TotalCharges`, all with `tenure = 0` (brand-new customers, not yet billed) | Removed (0.16% of rows) → **7,032 rows** |
+| Duplicates | 0 duplicate `customerID`s | None needed |
+| Multicollinearity | `TotalCharges` ≈ `tenure × MonthlyCharges` (r = 0.83 with tenure) | Kept for tree models; noted when interpreting logistic coefficients |
+| Redundant categories | "No internet service" repeats across 6 columns | Kept; one-hot encoded |
+| Class imbalance | 26.6% positive class | Stratified split + `class_weight="balanced"`; evaluated with recall, PR-AUC, ROC-AUC (not accuracy) |
+
+**Pre-processing pipeline (scikit-learn `Pipeline` + `ColumnTransformer`):** numeric features standardised, categorical features one-hot encoded. All transformations are fitted **only on the training data** to prevent data leakage.
 
 ---
 
-## 📊 Key Findings
+## 🔍 Key Insights (EDA)
 
-> ⚠️ *Example figures – replace with the exact numbers from your own notebook.*
+| Driver | Churn rate by group | Takeaway |
+|--------|--------------------|----------|
+| **Contract** | Month-to-month **42.7%** · One year 11.3% · Two year **2.8%** | Strongest single driver — 15× gap |
+| **Tenure** | 0–6 months **53.3%** · 7–12: 35.9% · 13–24: 28.7% · 25–48: 20.4% · 49–72: **9.5%** | Risk is highest in the first 6 months |
+| **Internet service** | Fiber optic **41.9%** · DSL 19.0% · None 7.4% | Fiber customers are unhappy despite paying more |
+| **Payment method** | Electronic check **45.3%** · Mailed check 19.2% · Bank transfer (auto) 16.7% · Credit card (auto) 15.3% | Automatic payment ≈ loyalty |
+| **Tech support** | No **41.6%** · Yes 15.2% | Support add-ons protect retention |
+| **Online security** | No **41.8%** · Yes 14.6% | Same pattern as tech support |
+| **Paperless billing** | Yes 33.6% · No 16.4% | Linked to e-check / digital users |
+| **Senior citizen** | Senior 41.7% · Non-senior 23.7% | Higher-risk segment |
+| **Household** | No partner 33.0% vs 19.7% · No dependents 31.3% vs 15.5% | Single-person households churn more |
+| **Gender** | Female 27.0% · Male 26.2% | No meaningful difference |
 
-| Finding | Result |
-|---------|--------|
-| Overall churn rate | ~26.5% |
-| Month-to-month contract churn | ~43% (vs ~11% one-year, ~3% two-year) |
-| Fiber optic internet churn | ~42% |
-| Electronic check payers churn | ~45% |
-| Highest-risk period | First 6–12 months of tenure |
-| No tech support / online security | Much higher churn than customers who have them |
+**Charges:** churners pay a median **$79.65/month** vs **$64.45** for those who stay, and have a median tenure of **10 months** vs **38 months**.
 
-**Model results (test set)**
+---
 
-| Model | ROC-AUC | Recall (Churn) | Precision (Churn) |
-|-------|---------|----------------|-------------------|
-| Logistic Regression | ~0.84 | ~0.78 | ~0.52 |
-| Random Forest | ~0.83 | ~0.70 | ~0.55 |
+## 🤖 Modelling Approach
 
-**Top churn drivers:** contract type, tenure, monthly charges, internet service type, payment method, tech support.
+- **Split:** 80% train / 20% test, stratified on `Churn` (`random_state=42`)
+- **Validation:** 5-fold stratified cross-validation on the training set
+- **Models compared:**
+  - Logistic Regression (interpretable baseline)
+  - Random Forest
+  - Gradient Boosting (`HistGradientBoostingClassifier`)
+- **Imbalance handling:** `class_weight="balanced"`
+- **Metrics:** ROC-AUC (ranking quality), PR-AUC (performance on the minority class), recall (share of churners caught), precision (share of flagged customers who really churn), F1
+- **Why not accuracy?** A model that predicts "nobody churns" already scores **73.4%** accuracy — so accuracy alone is misleading.
+
+---
+
+## 📊 Results
+
+**Test set: 1,407 customers (374 churners), threshold = 0.5**
+
+| Model | CV ROC-AUC (5-fold) | Test ROC-AUC | PR-AUC | Recall | Precision | F1 |
+|-------|--------------------|--------------|--------|--------|-----------|----|
+| **Logistic Regression** ⭐ | 0.846 ± 0.005 | **0.835** | 0.618 | **0.80** | 0.49 | 0.61 |
+| Random Forest | 0.847 ± 0.004 | 0.833 | 0.634 | 0.78 | 0.52 | 0.62 |
+| Gradient Boosting | 0.846 ± 0.004 | 0.836 | 0.648 | 0.80 | 0.49 | 0.61 |
+
+**Chosen model: Logistic Regression.** All three models perform almost the same, so the simplest and most explainable model wins — managers can see exactly why a customer is flagged.
+
+**Business lift:** ranking customers by predicted risk and contacting only the **top 20%** reaches **49.5% of all churners**, and **65.8%** of the customers contacted really are at risk (vs 26.6% if chosen at random).
+
+**Top drivers (logistic regression coefficients):**
+
+| ⬆ Increases churn risk | ⬇ Decreases churn risk |
+|------------------------|------------------------|
+| Month-to-month contract | Longer tenure (strongest) |
+| Fiber optic internet | Two-year contract |
+| Paperless billing | DSL internet |
+| Streaming TV / Movies | No internet service (phone-only) |
+
+> *Numbers above come from a reference run of this notebook. Re-running with the same seed should give the same results; small differences can appear with other library versions.*
 
 ---
 
 ## 💡 Business Recommendations
 
-1. **Move customers to longer contracts** – offer discounts or perks for switching from month-to-month to 1- or 2-year plans.
-2. **Strong onboarding for new customers** – extra support and check-ins during the first 6 months.
-3. **Bundle tech support & online security** – customers with these services stay longer.
-4. **Encourage automatic payments** – nudge electronic-check users toward bank transfer or card auto-pay.
-5. **Review fiber pricing and quality** – high churn among fiber users suggests price or service issues.
-6. **Use the model weekly** – score all customers and give the top-risk list to the retention team.
+| # | Action | Target segment | Evidence |
+|---|--------|----------------|----------|
+| 1 | **Contract upgrade offers** — discount or free month for moving to 1- or 2-year plans | Month-to-month customers | 42.7% vs 2.8% churn |
+| 2 | **First-6-months onboarding programme** — welcome calls, setup help, early check-ins | New customers (tenure ≤ 6) | 53.3% churn in this group |
+| 3 | **Bundle tech support & online security** — free trial for 3 months | Internet customers without add-ons | ~42% vs ~15% churn |
+| 4 | **Auto-pay incentive** — small discount for switching to bank transfer / card | Electronic-check payers | 45.3% vs ~16% churn |
+| 5 | **Fiber service review** — check pricing, speed and outage complaints | Fiber optic customers | 41.9% churn despite premium price |
+| 6 | **Weekly risk scoring** — score all customers; send top 20% to the retention team | Whole customer base | Reaches ~50% of churners with 20% of effort |
+
+**Next step for the business:** run a controlled test (A/B) of these offers on high-risk customers to measure real retention and ROI before rolling out.
+
+---
+
+## ⚠️ Limitations & Ethics
+
+- **Sample data:** this is an IBM sample dataset, not real customers of a specific company — findings show the *method*, not real market facts.
+- **Single snapshot:** no history over time, so the model cannot see changes in behaviour (e.g. a customer reducing usage before leaving). Real deployments should use time-based features and time-based validation.
+- **No reason for leaving:** the data says *who* left, not *why*; customer surveys or complaint logs would add context.
+- **Correlation ≠ causation:** e.g. electronic-check users churn more, but switching their payment method will not necessarily keep them.
+- **Fairness:** senior citizens churn more (41.7% vs 23.7%). Use this to offer *better support*, never to treat any group unfairly. Avoid using `gender` or age alone to decide who gets offers.
+- **Threshold choice:** 0.5 is a default. The best threshold depends on the cost of a retention offer vs. the value of a saved customer.
+
+---
+
+## ▶️ How to Reproduce
+
+**Option 1 — Google Colab (easiest)**
+1. Click the **Open in Colab** badge at the top.
+2. Go to **Runtime → Run all**. The data loads straight from this repository.
+
+**Option 2 — Run locally**
+```bash
+git clone https://github.com/YOUR-USERNAME/telco-churn-analysis.git
+cd telco-churn-analysis
+pip install -r requirements.txt
+jupyter notebook telco_churn_analysis.ipynb
+```
+
+**`requirements.txt`**
+```
+pandas
+numpy
+matplotlib
+seaborn
+scikit-learn
+```
 
 ---
 
@@ -94,34 +211,33 @@ Keeping an existing customer is usually cheaper than winning a new one. This pro
 
 ```
 telco-churn-analysis/
-├── README.md                                  ← this file
-├── WA_Fn-UseC_-Telco-Customer-Churn.csv       ← dataset
-└── telcochurn.ipynb                 ← Colab notebook
+├── README.md                                  ← project overview (this file)
+├── requirements.txt                           ← Python packages
+├── data/
+│   └── WA_Fn-UseC_-Telco-Customer-Churn.csv   ← raw dataset
+├── telcochurn.ipynb                 ← full analysis notebook
+└── images/                                    ← charts used in this README (optional)
 ```
-
----
-
-## ▶️ How to Run
-
-1. Click the **Open in Colab** badge at the top of this page.
-2. In Colab, go to **Runtime → Run all**.
-3. The notebook loads the data directly from this repository – no downloads or API keys needed.
 
 ---
 
 ## 🚀 Next Steps
 
-- Try XGBoost / LightGBM for better accuracy
-- Use SHAP to explain predictions for individual customers
-- Tune the decision threshold to balance catching churners vs. cost of offers
-- Build a simple Streamlit dashboard for the retention team
+- [ ] Tune the decision threshold using a cost–benefit model (offer cost vs customer lifetime value)
+- [ ] Add **SHAP** explanations for individual customers
+- [ ] Try XGBoost / LightGBM with hyperparameter tuning
+- [ ] Probability calibration so risk scores can be read as real percentages
+- [ ] Build a **Streamlit** dashboard for the retention team
+- [ ] Survival analysis to predict *when* a customer is likely to leave
 
 ---
 
-## 👤 Author
+## 🙏 Acknowledgements & Author
 
-**Your Name**
-Arusha, Tanzania
-📧 your.email@example.com · 🔗 [LinkedIn](https://www.linkedin.com/in/your-profile)
+- Dataset: IBM sample data, published on Kaggle by *blastchar*. Please check the Kaggle page for licence terms.
 
-*Last updated: December 2026* 
+**Your Name** — Data Analyst
+📍 Arusha, Tanzania
+📧 your.email@example.com · 🔗 [LinkedIn](https://www.linkedin.com/in/your-profile) · 💻 [GitHub](https://github.com/YOUR-USERNAME)
+
+*Last updated: December 2026*
