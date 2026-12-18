@@ -1,6 +1,6 @@
 # 📉 Telco Customer Churn — Prediction & Retention Strategy
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YOUR-USERNAME/telco-churn-analysis/blob/main/telco_churn_analysis.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mahamoudHassan-glitch/telco-churn-analysis/blob/main/telco_churn_analysis.ipynb)
 ![Python](https://img.shields.io/badge/Python-3.10+-blue)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-orange)
 ![Status](https://img.shields.io/badge/status-complete-brightgreen)
