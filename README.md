@@ -97,8 +97,8 @@ A telecom provider is losing customers every month. Winning a new customer usual
 ---
 
 ## 🔍 Key Insights (EDA)
-![Churn rate by driver](images/churn_by_driver.png)
-![Churn rate by tenure](images/churn_by_tenure.png)
+![Churn rate by driver](churn_by_driver.png)
+![Churn rate by tenure](churn_by_tenure.png)
 
 | Driver | Churn rate by group | Takeaway |
 |--------|--------------------|----------|
