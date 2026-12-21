@@ -241,8 +241,10 @@ telco-churn-analysis/
 
 - Dataset: IBM sample data, published on Kaggle by *blastchar*. Please check the Kaggle page for licence terms.
 
-**Your Name** — Data Analyst
+ Data Analyst
 📍 Arusha, Tanzania
-📧 your.email@example.com · 🔗 [LinkedIn](https://www.linkedin.com/in/your-profile) · 💻 [GitHub](https://github.com/YOUR-USERNAME)
+📧 your.yushaaa@gmail.com · 🔗 [LinkedIn](https://www.linkedin.com/in/
+mahamoud-hassan-4639473ab
+) · 💻 [GitHub](https://github.com/mahamoudHassa)
 
-*Last updated: December 2026*
+
