@@ -243,8 +243,7 @@ telco-churn-analysis/
 
  Data Analyst
 📍 Arusha, Tanzania
-📧 yushaaamahamoud@gmail.com · 🔗 [LinkedIn]( www.linkedin.com/in/
-mahamoud-hassan-4639473ab)
+📧 yushaaamahamoud@gmail.com · 🔗 [LinkedIn]( www.linkedin.com/in/mahamoud-hassan-4639473ab)
 
 ) · 💻 [GitHub](https://github.com/mahamoudHassan-glitch)
 
