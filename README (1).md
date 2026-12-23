@@ -1,6 +1,6 @@
 # 📉 Telco Customer Churn — Prediction & Retention Strategy
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YOUR-USERNAME/telco-churn-analysis/blob/main/telco_churn_analysis.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mahamoudHassan-glitch/telco-churn-analysis/blob/main/telco_churn_analysis.ipynb)
 ![Python](https://img.shields.io/badge/Python-3.10+-blue)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-orange)
 ![XGBoost](https://img.shields.io/badge/XGBoost%20%7C%20LightGBM-tuned-green)
@@ -13,7 +13,7 @@
 
 ---
 
-## 📑 Table of Contents
+## Table of Contents
 1. [Business Problem](#-business-problem)
 2. [Dataset](#-dataset)
 3. [Data Dictionary](#-data-dictionary)
@@ -32,7 +32,7 @@
 
 ---
 
-## 🎯 Business Problem
+## Business Problem
 
 A telecom provider is losing customers every month. Winning a new customer usually costs far more than keeping an existing one, so the company wants to know:
 
@@ -46,7 +46,7 @@ A telecom provider is losing customers every month. Winning a new customer usual
 
 ---
 
-## 📂 Dataset
+## Dataset
 
 | Item | Detail |
 |------|--------|
@@ -59,7 +59,7 @@ A telecom provider is losing customers every month. Winning a new customer usual
 
 ---
 
-## 📖 Data Dictionary
+## Data Dictionary
 
 | Column | Type | Description / Values |
 |--------|------|----------------------|
@@ -87,7 +87,7 @@ A telecom provider is losing customers every month. Winning a new customer usual
 
 ---
 
-## 🧹 Data Quality & Preparation
+## Data Quality & Preparation
 
 | Issue | Finding | Action |
 |-------|---------|--------|
@@ -102,10 +102,10 @@ A telecom provider is losing customers every month. Winning a new customer usual
 
 ---
 
-## 🔍 Key Insights (EDA)
+## Key Insights (EDA)
 
-![Churn rate by driver](images/churn_by_driver.png)
-![Churn rate by tenure](images/churn_by_tenure.png)
+![Churn rate by driver](churn_by_driver.png)
+![Churn rate by tenure](churn_by_tenure.png)
 
 | Driver | Churn rate by group | Takeaway |
 |--------|--------------------|----------|
@@ -124,7 +124,7 @@ A telecom provider is losing customers every month. Winning a new customer usual
 
 ---
 
-## 🤖 Modelling Approach
+## Modelling Approach
 
 - **Split:** 80% train / 20% test, stratified on `Churn` (`random_state=42`)
 - **Validation:** 5-fold stratified cross-validation on the training set
@@ -138,7 +138,7 @@ A telecom provider is losing customers every month. Winning a new customer usual
 
 ---
 
-## 📊 Results
+## Results
 
 **Test set: 1,407 customers (374 churners), threshold = 0.5**
 
@@ -148,17 +148,17 @@ A telecom provider is losing customers every month. Winning a new customer usual
 | Random Forest | 0.847 ± 0.004 | 0.833 | 0.634 | 0.78 | 0.52 | 0.62 |
 | Gradient Boosting | 0.846 ± 0.004 | 0.836 | 0.648 | 0.80 | 0.49 | 0.61 |
 
-![ROC curves](images/roc_curves.png)
+![ROC curves](roc_curves.png)
 
 **Chosen model: Logistic Regression.** All three models perform almost the same, so the simplest and most explainable model wins — managers can see exactly why a customer is flagged.
 
 **Business lift:** ranking customers by predicted risk and contacting only the **top 20%** reaches **49.5% of all churners**, and **65.8%** of the customers contacted really are at risk (vs 26.6% if chosen at random).
 
-![Cumulative gains chart](images/gains_chart.png)
+![Cumulative gains chart](gains_chart.png)
 
 **Top drivers (logistic regression coefficients):**
 
-![Churn drivers](images/churn_drivers.png)
+![Churn drivers](churn_drivers.png)
 
 | ⬆ Increases churn risk | ⬇ Decreases churn risk |
 |------------------------|------------------------|
@@ -171,7 +171,7 @@ A telecom provider is losing customers every month. Winning a new customer usual
 
 ---
 
-## 🧠 Advanced Modelling
+## Advanced Modelling
 
 Notebook: [`telco_churn_advanced.ipynb`](telco_churn_advanced.ipynb) — runs in a few minutes on Colab.
 
@@ -184,17 +184,17 @@ Notebook: [`telco_churn_advanced.ipynb`](telco_churn_advanced.ipynb) — runs in
 | **5. Survival analysis** | Kaplan–Meier curves + Cox proportional-hazards model (`lifelines`) | Concordance **0.86**. Two-year contracts leave at only **~7.5%** of the month-to-month rate (hazard ratio 0.075). High-risk profile: **41%** still a customer after 12 months vs **99%** for a low-risk profile |
 
 ### 1. Tuned models vs baseline
-![Tuned models ROC](images/adv_tuned_roc.png)
+![Tuned models ROC](adv_tuned_roc.png)
 
 ### 2. Probability calibration
 Points on the diagonal = honest probabilities. The dashed class-weighted model sits below it, meaning it overstates risk.
 
-![Reliability diagram](images/adv_calibration.png)
+![Reliability diagram](adv_calibration.png)
 
 ### 3. Cost–benefit threshold
 Expected campaign profit peaks at a **29% risk threshold**, well below the default 50%.
 
-![Profit curve](images/adv_profit_curve.png)
+![Profit curve](adv_profit_curve.png)
 
 **Threshold sensitivity** — the best cut-off depends on the offer cost:
 
@@ -210,21 +210,21 @@ Expected campaign profit peaks at a **29% risk threshold**, well below the defau
 ### 4. SHAP explanations
 **All customers** — red = high feature value; dots to the right raise churn risk:
 
-![SHAP summary](images/adv_shap_summary.png)
+![SHAP summary](adv_shap_summary.png)
 
 **One customer** — why the highest-risk customer (88% risk) was flagged:
 
-![SHAP single customer](images/adv_shap_customer.png)
+![SHAP single customer](adv_shap_customer.png)
 
 ### 5. Survival analysis — *when* do customers leave?
 Month-to-month customers drop off quickly from the very first months; two-year customers almost never leave.
 
-![Kaplan-Meier by contract](images/adv_survival_contract.png)
-![Cox predicted retention](images/adv_survival_profiles.png)
+![Kaplan-Meier by contract](adv_survival_contract.png)
+![Cox predicted retention](adv_survival_profiles.png)
 
 ---
 
-## 📱 Retention Dashboard (Streamlit)
+## Retention Dashboard (Streamlit)
 
 🌐 **[Open the live app](https://your-app-name.streamlit.app)** · code: [`app.py`](app.py)
 
@@ -238,7 +238,7 @@ Campaign assumptions (offer cost, success rate, months saved) can be changed in 
 
 ---
 
-## 💡 Business Recommendations
+## Business Recommendations
 
 | # | Action | Target segment | Evidence |
 |---|--------|----------------|----------|
@@ -254,7 +254,7 @@ Campaign assumptions (offer cost, success rate, months saved) can be changed in 
 
 ---
 
-## ⚠️ Limitations & Ethics
+## Limitations & Ethics
 
 - **Sample data:** this is an IBM sample dataset, not real customers of a specific company — findings show the *method*, not real market facts.
 - **Single snapshot:** no history over time, so the model cannot see changes in behaviour (e.g. a customer reducing usage before leaving). Real deployments should use time-based features and time-based validation.
@@ -266,7 +266,7 @@ Campaign assumptions (offer cost, success rate, months saved) can be changed in 
 
 ---
 
-## ▶️ How to Reproduce
+## How to Reproduce
 
 **Option 1 — Google Colab (easiest)**
 1. Click the **Open in Colab** badge at the top (or open `telco_churn_advanced.ipynb` from the GitHub tab in Colab).
@@ -300,7 +300,7 @@ streamlit
 
 ---
 
-## 📁 Repository Structure
+## Repository Structure
 
 ```
 telco-churn-analysis/
