@@ -15,7 +15,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 st.set_page_config(page_title="Churn Retention Dashboard", page_icon="📉", layout="wide")
 
 # ---------------------------------------------------------------- data & model
-MY_URL = "https://raw.githubusercontent.com/YOUR-USERNAME/telco-churn-analysis/main/data/WA_Fn-UseC_-Telco-Customer-Churn.csv"
+MY_URL = "https://raw.githubusercontent.com/mahamoudHassan-glitch/telco-churn-analysis/main/data/WA_Fn-UseC_-Telco-Customer-Churn.csv"
 BACKUP_URL = "https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv"
 LOCAL_PATH = "data/WA_Fn-UseC_-Telco-Customer-Churn.csv"
 
