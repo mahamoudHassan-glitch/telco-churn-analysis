@@ -7,7 +7,7 @@
 ![Streamlit](https://img.shields.io/badge/Streamlit-live%20app-FF4B4B?logo=streamlit&logoColor=white)
 ![Status](https://img.shields.io/badge/status-complete-brightgreen)
 
-🌐 **Live dashboard:** [Open the retention app](https://your-app-name.streamlit.app) — score a customer's churn risk, see the reasons, and download a contact list.
+🌐 **Live dashboard:** [Open the retention app](https://telco-churn-analysis-mahamoudhassan.streamlit.app/) — score a customer's churn risk, see the reasons, and download a contact list.
 
 > **TL;DR** — 1 in 4 customers (26.6%) left the company. Churn is driven mainly by **month-to-month contracts, short tenure, fiber-optic service and electronic-check payments**. A logistic regression model (ROC-AUC **0.84**) catches **80%** of churners, and targeting just the **top 20% riskiest customers reaches ~50% of all churners** — three times better than random outreach. A **cost–benefit threshold** of 29% raises expected campaign profit from ~$41K to **~$52K**, and **survival analysis** shows high-risk customers have only a **41%** chance of staying 12 months.
 
@@ -226,7 +226,7 @@ Month-to-month customers drop off quickly from the very first months; two-year c
 
 ## Retention Dashboard (Streamlit)
 
-🌐 **[Open the live app](https://your-app-name.streamlit.app)** · code: [`app.py`](app.py)
+🌐 **[Open the live app](https://telco-churn-analysis-mahamoudhassan.streamlit.app/)** · code: [`app.py`](app.py)
 
 | Tab | What it does |
 |-----|--------------|
@@ -273,7 +273,7 @@ Campaign assumptions (offer cost, success rate, months saved) can be changed in 
 2. Go to **Runtime → Run all**. The data loads straight from this repository.
 
 **Option 2 — Live dashboard**
-Open the [Streamlit app](https://your-app-name.streamlit.app) — nothing to install.
+Open the [Streamlit app](https://telco-churn-analysis-mahamoudhassan.streamlit.app/) — nothing to install.
 
 **Option 3 — Run locally**
 ```bash
