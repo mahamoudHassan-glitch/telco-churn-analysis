@@ -104,8 +104,8 @@ A telecom provider is losing customers every month. Winning a new customer usual
 
 ## 🔍 Key Insights (EDA)
 
-![Churn rate by driver](images/churn_by_driver.png)
-![Churn rate by tenure](images/churn_by_tenure.png)
+![Churn rate by driver](churn_by_driver.png)
+![Churn rate by tenure](churn_by_tenure.png)
 
 | Driver | Churn rate by group | Takeaway |
 |--------|--------------------|----------|
@@ -148,17 +148,17 @@ A telecom provider is losing customers every month. Winning a new customer usual
 | Random Forest | 0.847 ± 0.004 | 0.833 | 0.634 | 0.78 | 0.52 | 0.62 |
 | Gradient Boosting | 0.846 ± 0.004 | 0.836 | 0.648 | 0.80 | 0.49 | 0.61 |
 
-![ROC curves](images/roc_curves.png)
+![ROC curves](roc_curves.png)
 
 **Chosen model: Logistic Regression.** All three models perform almost the same, so the simplest and most explainable model wins — managers can see exactly why a customer is flagged.
 
 **Business lift:** ranking customers by predicted risk and contacting only the **top 20%** reaches **49.5% of all churners**, and **65.8%** of the customers contacted really are at risk (vs 26.6% if chosen at random).
 
-![Cumulative gains chart](images/gains_chart.png)
+![Cumulative gains chart](gains_chart.png)
 
 **Top drivers (logistic regression coefficients):**
 
-![Churn drivers](images/churn_drivers.png)
+![Churn drivers](churn_drivers.png)
 
 | ⬆ Increases churn risk | ⬇ Decreases churn risk |
 |------------------------|------------------------|
