@@ -1,11 +1,15 @@
 # 📉 Telco Customer Churn — Prediction & Retention Strategy
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mahamoudHassan-glitch/telco-churn-analysis/blob/main/telco_churn_analysis.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YOUR-USERNAME/telco-churn-analysis/blob/main/telco_churn_analysis.ipynb)
 ![Python](https://img.shields.io/badge/Python-3.10+-blue)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-orange)
+![XGBoost](https://img.shields.io/badge/XGBoost%20%7C%20LightGBM-tuned-green)
+![Streamlit](https://img.shields.io/badge/Streamlit-live%20app-FF4B4B?logo=streamlit&logoColor=white)
 ![Status](https://img.shields.io/badge/status-complete-brightgreen)
 
-> **TL;DR** — 1 in 4 customers (26.6%) left the company. Churn is driven mainly by **month-to-month contracts, short tenure, fiber-optic service and electronic-check payments**. A logistic regression model (ROC-AUC **0.84**) catches **80%** of churners, and targeting just the **top 20% riskiest customers reaches ~50% of all churners** — three times better than random outreach.
+🌐 **Live dashboard:** [Open the retention app](https://your-app-name.streamlit.app) — score a customer's churn risk, see the reasons, and download a contact list.
+
+> **TL;DR** — 1 in 4 customers (26.6%) left the company. Churn is driven mainly by **month-to-month contracts, short tenure, fiber-optic service and electronic-check payments**. A logistic regression model (ROC-AUC **0.84**) catches **80%** of churners, and targeting just the **top 20% riskiest customers reaches ~50% of all churners** — three times better than random outreach. A **cost–benefit threshold** of 29% raises expected campaign profit from ~$41K to **~$52K**, and **survival analysis** shows high-risk customers have only a **41%** chance of staying 12 months.
 
 ---
 
@@ -17,12 +21,14 @@
 5. [Key Insights (EDA)](#-key-insights-eda)
 6. [Modelling Approach](#-modelling-approach)
 7. [Results](#-results)
-8. [Business Recommendations](#-business-recommendations)
-9. [Limitations & Ethics](#-limitations--ethics)
-10. [How to Reproduce](#-how-to-reproduce)
-11. [Repository Structure](#-repository-structure)
-12. [Next Steps](#-next-steps)
-13. [Acknowledgements & Author](#-acknowledgements--author)
+8. [Advanced Modelling](#-advanced-modelling)
+9. [Retention Dashboard (Streamlit)](#-retention-dashboard-streamlit)
+10. [Business Recommendations](#-business-recommendations)
+11. [Limitations & Ethics](#-limitations--ethics)
+12. [How to Reproduce](#-how-to-reproduce)
+13. [Repository Structure](#-repository-structure)
+14. [Next Steps](#-next-steps)
+15. [Acknowledgements & Author](#-acknowledgements--author)
 
 ---
 
@@ -97,8 +103,9 @@ A telecom provider is losing customers every month. Winning a new customer usual
 ---
 
 ## 🔍 Key Insights (EDA)
-![Churn rate by driver](churn_by_driver.png)
-![Churn rate by tenure](churn_by_tenure.png)
+
+![Churn rate by driver](images/churn_by_driver.png)
+![Churn rate by tenure](images/churn_by_tenure.png)
 
 | Driver | Churn rate by group | Takeaway |
 |--------|--------------------|----------|
@@ -132,8 +139,6 @@ A telecom provider is losing customers every month. Winning a new customer usual
 ---
 
 ## 📊 Results
-![ROC curves](roc_curves.png)
-![Cumulative gains chart](gains_chart.png)
 
 **Test set: 1,407 customers (374 churners), threshold = 0.5**
 
@@ -143,12 +148,17 @@ A telecom provider is losing customers every month. Winning a new customer usual
 | Random Forest | 0.847 ± 0.004 | 0.833 | 0.634 | 0.78 | 0.52 | 0.62 |
 | Gradient Boosting | 0.846 ± 0.004 | 0.836 | 0.648 | 0.80 | 0.49 | 0.61 |
 
+![ROC curves](images/roc_curves.png)
+
 **Chosen model: Logistic Regression.** All three models perform almost the same, so the simplest and most explainable model wins — managers can see exactly why a customer is flagged.
 
 **Business lift:** ranking customers by predicted risk and contacting only the **top 20%** reaches **49.5% of all churners**, and **65.8%** of the customers contacted really are at risk (vs 26.6% if chosen at random).
 
+![Cumulative gains chart](images/gains_chart.png)
+
 **Top drivers (logistic regression coefficients):**
-![Churn drivers](churn_drivers.png)
+
+![Churn drivers](images/churn_drivers.png)
 
 | ⬆ Increases churn risk | ⬇ Decreases churn risk |
 |------------------------|------------------------|
@@ -161,6 +171,45 @@ A telecom provider is losing customers every month. Winning a new customer usual
 
 ---
 
+## 🧠 Advanced Modelling
+
+Notebook: [`telco_churn_advanced.ipynb`](telco_churn_advanced.ipynb) — runs in a few minutes on Colab.
+
+| Step | Method | Result |
+|------|--------|--------|
+| **1. Stronger models** | XGBoost & LightGBM, tuned with `RandomizedSearchCV` (20 settings × 3-fold CV) | Test ROC-AUC **0.840** vs 0.836 for logistic regression — a tiny gain, so the simpler model stays the default |
+| **2. Calibration** | `CalibratedClassifierCV` (isotonic) + reliability diagram & Brier score | Risk scores are honest: customers scored 50–70% churned **63%** of the time. The `class_weight="balanced"` model overstates risk, so it is used for ranking only |
+| **3. Cost–benefit threshold** | Expected profit = churns × 30% offer success × 12 × monthly charge − $50 offer cost | Best threshold **0.29** → contact 593 customers for **~$52K** expected profit vs ~$41K at 0.50 and ~$29K contacting everyone |
+| **4. SHAP** | `TreeExplainer` on tuned XGBoost | Per-customer reasons for call scripts — e.g. top-risk customer: 1-month tenure, month-to-month contract, fiber internet |
+| **5. Survival analysis** | Kaplan–Meier curves + Cox proportional-hazards model (`lifelines`) | Concordance **0.86**. Two-year contracts leave at only **~7.5%** of the month-to-month rate (hazard ratio 0.075). High-risk profile: **41%** still a customer after 12 months vs **99%** for a low-risk profile |
+
+**Threshold sensitivity** — the best cut-off depends on the offer cost:
+
+| Offer cost | Best threshold | Customers contacted | Expected profit |
+|-----------|----------------|---------------------|-----------------|
+| $20 | 0.05 | 1,017 | ~$76.9K |
+| $50 | 0.29 | 593 | ~$52.0K |
+| $100 | 0.43 | 363 | ~$28.2K |
+| $150 | 0.51 | 284 | ~$11.8K |
+
+> *The $50 cost, 30% success rate and 12 months are illustrative assumptions — replace them with real business figures.*
+
+---
+
+## 📱 Retention Dashboard (Streamlit)
+
+🌐 **[Open the live app](https://your-app-name.streamlit.app)** · code: [`app.py`](app.py)
+
+| Tab | What it does |
+|-----|--------------|
+| 👤 **Score one customer** | Enter a customer's details → churn risk %, risk level, expected value of contacting them, main reasons and suggested retention actions |
+| 📋 **Score a customer list** | Upload a CSV (or use a 500-customer sample) → customers sorted by risk with a *contact / don't contact* decision, and a downloadable contact list |
+| 📊 **Insights** | Churn rate by contract, internet type, payment method, tenure and more |
+
+Campaign assumptions (offer cost, success rate, months saved) can be changed in the sidebar, and every decision updates instantly. The app uses a **calibrated logistic regression**, so a 40% score means roughly 4 in 10 similar customers leave.
+
+---
+
 ## 💡 Business Recommendations
 
 | # | Action | Target segment | Evidence |
@@ -170,7 +219,8 @@ A telecom provider is losing customers every month. Winning a new customer usual
 | 3 | **Bundle tech support & online security** — free trial for 3 months | Internet customers without add-ons | ~42% vs ~15% churn |
 | 4 | **Auto-pay incentive** — small discount for switching to bank transfer / card | Electronic-check payers | 45.3% vs ~16% churn |
 | 5 | **Fiber service review** — check pricing, speed and outage complaints | Fiber optic customers | 41.9% churn despite premium price |
-| 6 | **Weekly risk scoring** — score all customers; send top 20% to the retention team | Whole customer base | Reaches ~50% of churners with 20% of effort |
+| 6 | **Weekly risk scoring** — score all customers in the dashboard; contact those above the cost–benefit threshold (~29% risk with a $50 offer) | Whole customer base | ~$52K expected profit vs ~$41K with the default 50% cut-off |
+| 7 | **Act early** — focus effort in the first year, when month-to-month customers drop off fastest | New month-to-month customers | Survival curves: high-risk profile has only 41% chance of staying 12 months |
 
 **Next step for the business:** run a controlled test (A/B) of these offers on high-risk customers to measure real retention and ROI before rolling out.
 
@@ -183,22 +233,27 @@ A telecom provider is losing customers every month. Winning a new customer usual
 - **No reason for leaving:** the data says *who* left, not *why*; customer surveys or complaint logs would add context.
 - **Correlation ≠ causation:** e.g. electronic-check users churn more, but switching their payment method will not necessarily keep them.
 - **Fairness:** senior citizens churn more (41.7% vs 23.7%). Use this to offer *better support*, never to treat any group unfairly. Avoid using `gender` or age alone to decide who gets offers.
-- **Threshold choice:** 0.5 is a default. The best threshold depends on the cost of a retention offer vs. the value of a saved customer.
+- **Cost assumptions:** the profit figures depend on assumed offer cost, success rate and months saved — they show the method, not guaranteed returns.
+- **Survival model:** the Cox proportional-hazards assumption is only approximately met (check with `cph.check_assumptions`).
 
 ---
 
 ## ▶️ How to Reproduce
 
 **Option 1 — Google Colab (easiest)**
-1. Click the **Open in Colab** badge at the top.
+1. Click the **Open in Colab** badge at the top (or open `telco_churn_advanced.ipynb` from the GitHub tab in Colab).
 2. Go to **Runtime → Run all**. The data loads straight from this repository.
 
-**Option 2 — Run locally**
+**Option 2 — Live dashboard**
+Open the [Streamlit app](https://your-app-name.streamlit.app) — nothing to install.
+
+**Option 3 — Run locally**
 ```bash
 git clone https://github.com/YOUR-USERNAME/telco-churn-analysis.git
 cd telco-churn-analysis
 pip install -r requirements.txt
-jupyter notebook telco_churn_analysis.ipynb
+jupyter notebook telco_churn_analysis.ipynb   # or telco_churn_advanced.ipynb
+streamlit run app.py                          # opens the dashboard at localhost:8501
 ```
 
 **`requirements.txt`**
@@ -208,6 +263,11 @@ numpy
 matplotlib
 seaborn
 scikit-learn
+xgboost
+lightgbm
+shap
+lifelines
+streamlit
 ```
 
 ---
@@ -220,20 +280,26 @@ telco-churn-analysis/
 ├── requirements.txt                           ← Python packages
 ├── data/
 │   └── WA_Fn-UseC_-Telco-Customer-Churn.csv   ← raw dataset
-├── telcochurn.ipynb                 ← full analysis notebook
-└── images/                                    ← charts used in this README (optional)
+├── telco_churn_analysis.ipynb                 ← main analysis: EDA, 3 models, recommendations
+├── telco_churn_advanced.ipynb                 ← tuning, calibration, cost–benefit, SHAP, survival
+├── app.py                                     ← Streamlit retention dashboard
+└── images/                                    ← charts used in this README
 ```
 
 ---
 
 ## 🚀 Next Steps
 
-- [ ] Tune the decision threshold using a cost–benefit model (offer cost vs customer lifetime value)
-- [ ] Add **SHAP** explanations for individual customers
-- [ ] Try XGBoost / LightGBM with hyperparameter tuning
-- [ ] Probability calibration so risk scores can be read as real percentages
-- [ ] Build a **Streamlit** dashboard for the retention team
-- [ ] Survival analysis to predict *when* a customer is likely to leave
+- [x] Tune the decision threshold using a cost–benefit model (offer cost vs customer lifetime value)
+- [x] Add **SHAP** explanations for individual customers
+- [x] Try XGBoost / LightGBM with hyperparameter tuning
+- [x] Probability calibration so risk scores can be read as real percentages
+- [x] Build a **Streamlit** dashboard for the retention team
+- [x] Survival analysis to predict *when* a customer is likely to leave
+- [ ] Design an A/B test to measure the real effect of retention offers
+- [ ] Uplift modelling — find customers who respond to an offer, not just those at risk
+- [ ] Add SHAP explanations inside the Streamlit app
+- [ ] Apply the same approach to a real subscriber dataset with usage history over time
 
 ---
 
@@ -241,8 +307,8 @@ telco-churn-analysis/
 
 - Dataset: IBM sample data, published on Kaggle by *blastchar*. Please check the Kaggle page for licence terms.
 
- Data Analyst
+**Your Name** — Data Analyst
 📍 Arusha, Tanzania
-📧 yushaaamahamoud@gmail.com · 🔗 [LinkedIn]( www.linkedin.com/in/mahamoud-hassan-4639473ab) · 💻 [GitHub](https://github.com/mahamoudHassan-glitch)
+📧 your.email@example.com · 🔗 [LinkedIn](https://www.linkedin.com/in/your-profile) · 💻 [GitHub](https://github.com/YOUR-USERNAME)
 
-
+*Last updated: December 2026*
